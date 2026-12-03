@@ -22,19 +22,13 @@ jobs:
           set -e
           mkdir -p public/assets/img
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
-          base="https://morethanlettuce.be/wp-content/uploads"
-          for f in \
-            2020/01/More-than-lettuce-logo-zonder-klein-2.png \
-            2020/01/More-than-lettuce-logo-wit.png \
-            2019/11/21079227.jpg \
-            2019/01/Voedingsconsulente-Lindsay.jpg \
-            2019/06/makkelijke-gezonde-maaltijd-750x422.png \
-            2019/06/gezonde_recepten-432x432.jpg \
-            2020/02/07FEC502-3A21-458E-AE45-FBF0389FBDA1-rotated.jpeg \
-            2020/02/07FEC502-3A21-458E-AE45-FBF0389FBDA1.jpeg ; do
-            out="public/assets/img/$(basename "$f")"
-            code=$(curl -sSL -A "$UA" -o "$out" -w "%{http_code}" "$base/$f" || true)
-            echo "$code $f ($(stat -c %s "$out" 2>/dev/null || echo 0) bytes)"
+          for u in \
+            https://cdn-morethanlettuce.b-cdn.net/wp-content/uploads/2019/06/makkelijke-gezonde-maaltijd-750x422.png \
+            https://morethanlettuce.be/wp-content/uploads/2019/06/makkelijke-gezonde-maaltijd-750x422-600x300.png \
+            https://cdn-morethanlettuce.b-cdn.net/wp-content/uploads/2019/06/makkelijke-gezonde-maaltijd-750x422-600x300.png ; do
+            out="public/assets/img/try-$(echo "$u" | md5sum | cut -c1-6)-$(basename "$u")"
+            code=$(curl -sSL -A "$UA" -H "Accept: image/avif,image/webp,image/*" -o "$out" -w "%{http_code}" "$u" || true)
+            echo "$code $u ($(stat -c %s "$out" 2>/dev/null || echo 0) bytes)"
             if [ "$code" != "200" ]; then rm -f "$out"; fi
           done
           ls -la public/assets/img
