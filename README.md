@@ -4,7 +4,7 @@ Statische nabouw van morethanlettuce.be (oorspronkelijk WordPress met Themify Ul
 
 - Alle bestanden staan in `public/` — gewone HTML, CSS en JS, geen build-stap.
 - Afbeeldingen en lettertypes (Courgette, Public Sans) staan zelf in de repo, er wordt niets van Google of de oude site geladen.
-- Elke push naar `main` wordt automatisch gepubliceerd via Cloudflare Workers Builds (Worker `morethanlettuce`).
+- Elke push naar `main` wordt automatisch gepubliceerd via Cloudflare Workers Builds (Worker `morethanlettuce`) op https://morethanlettuce.be. `www` wordt via een Redirect Rule in Cloudflare doorgestuurd.
 
 Lokaal bekijken:
 
