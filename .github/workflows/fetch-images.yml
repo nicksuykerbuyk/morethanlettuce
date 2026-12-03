@@ -1,0 +1,47 @@
+name: Afbeeldingen ophalen van de oude site
+
+# Eenmalige hulp: haalt de originele uploads van morethanlettuce.be binnen
+# en zet ze in public/assets/img. Mag verwijderd worden zodra de afbeeldingen in de repo staan.
+
+on:
+  push:
+    paths:
+      - .github/workflows/fetch-images.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: |
+          set -e
+          mkdir -p public/assets/img
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          base="https://morethanlettuce.be/wp-content/uploads"
+          for f in \
+            2020/01/More-than-lettuce-logo-zonder-klein-2.png \
+            2020/01/More-than-lettuce-logo-wit.png \
+            2019/11/21079227.jpg \
+            2019/01/Voedingsconsulente-Lindsay.jpg \
+            2019/06/makkelijke-gezonde-maaltijd-750x422.png \
+            2019/06/gezonde_recepten-432x432.jpg \
+            2020/02/07FEC502-3A21-458E-AE45-FBF0389FBDA1-rotated.jpeg \
+            2020/02/07FEC502-3A21-458E-AE45-FBF0389FBDA1.jpeg ; do
+            out="public/assets/img/$(basename "$f")"
+            code=$(curl -sSL -A "$UA" -o "$out" -w "%{http_code}" "$base/$f" || true)
+            echo "$code $f ($(stat -c %s "$out" 2>/dev/null || echo 0) bytes)"
+            if [ "$code" != "200" ]; then rm -f "$out"; fi
+          done
+          ls -la public/assets/img
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/img
+          git diff --cached --quiet || git commit -m "Afbeeldingen van de oude site toegevoegd"
+          git push
